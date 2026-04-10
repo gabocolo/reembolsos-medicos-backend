@@ -1,3 +1,4 @@
+using Application.AccountPlanning.Services;
 using Application.Proposals;
 using Application.Shared;
 using Domain.Interfaces;
@@ -52,6 +53,30 @@ builder.Services.AddSingleton(new KernelConfig
 builder.Services.AddSingleton<MetricsExtractor>();
 
 builder.Services.AddSingleton<IProposalService, ProposalService>();
+
+// ── Background Jobs (polling endpoint) ──────────────────────────────────────
+builder.Services.AddSingleton<IBackgroundJobRepository>(sp =>
+    new BackgroundJobRepository(
+        sqlConnectionString,
+        sp.GetRequiredService<ILogger<BackgroundJobRepository>>()
+    ));
+builder.Services.AddSingleton<IBackgroundJobService, BackgroundJobService>();
+
+// ── Account Planning — Clientes ─────────────────────────────────────────────
+builder.Services.AddSingleton<IClientRepository>(sp =>
+    new ClientRepository(
+        sqlConnectionString,
+        sp.GetRequiredService<ILogger<ClientRepository>>()
+    ));
+builder.Services.AddSingleton<IClientService, ClientService>();
+
+// ── Account Planning — Sesiones ─────────────────────────────────────────────
+builder.Services.AddSingleton<IPlanningSessionRepository>(sp =>
+    new PlanningSessionRepository(
+        sqlConnectionString,
+        sp.GetRequiredService<ILogger<PlanningSessionRepository>>()
+    ));
+builder.Services.AddSingleton<IPlanningSessionService, PlanningSessionService>();
 
 // ── Knowledge Base (Qdrant ingestion) ────────────────────────────────────────
 var kbConfig = builder.Configuration

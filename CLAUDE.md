@@ -1,0 +1,47 @@
+# CLAUDE.md — tns-agents-orchestrator-be
+# Ver reglas globales en: ../CLAUDE.md
+# Ver contratos en: ../docs/spec_api_contracts.md y ../docs/spec_shared_types.md
+
+## Stack específico
+- .NET 10.0 | Semantic Kernel 1.73.0 | Serilog 10.0.0 | Swashbuckle 10.1.5
+- ADO.NET raw (SqlClient 4.9.1) — sin Entity Framework
+- Qdrant.Client 1.12.0 | Microsoft.TeamFoundationServer.Client 19.225.2
+- LLM: OpenAI gpt-4o-mini | Embeddings: text-embedding-ada-002
+
+## Patrón de este repo
+Clean Architecture sin CQRS. Capas: Domain → Application → Infrastructure → EntryPoints.
+Dos APIs: EntryPoints.Web (:7292 agentes+SSE) y Agent.Api (:7018 proposals+knowledge).
+Worker como background service independiente.
+
+## Convenciones específicas del backend
+- Clases: `*Controller`, `*Service`, `*Repository`, `*Runner`, `*Plugin`, `*Handler`, `*Config`, `*Dto`
+- Métodos async: siempre sufijo `Async`. Queries: `Get*/Find*/Search*`. Mutaciones: `Add*/Update*/Delete*`
+- DI: todo Singleton via extension methods en `Infrastructure/DependencyInjection/`
+- Prompts de agentes: archivos `.txt` como embedded resources en `Application/Agents/{Agent}/Prompts/`
+- Idioma: código en inglés, comentarios en español
+
+## Restricciones importantes
+- NO lógica de negocio en Controllers — solo mapeo HTTP ↔ Domain y orquestación
+- NO acceso a base de datos fuera de `Infrastructure/Persistence/`
+- NO secrets hardcodeados — van en appsettings (migrar a user-secrets o Key Vault)
+- NO Entity Framework — se usa ADO.NET raw con queries parametrizadas
+- NO referenciar Infrastructure desde Domain ni Application (salvo DI en Program.cs)
+- Agentes nuevos DEBEN heredar de `BaseAgentRunner` o `BaseConversationalAgentRunner`
+
+## Para agregar un nuevo endpoint
+1. Define el contrato en `../docs/spec_api_contracts.md` PRIMERO
+2. Crea el DTO en `EntryPoints.Web/Models/` o `Agent.Api/Models/`
+3. Crea/actualiza la interfaz en `Domain/Interfaces/`
+4. Implementa el servicio en `Application/` o repositorio en `Infrastructure/Persistence/`
+5. Agrega el controller action en el entry point correspondiente
+6. Tests: [NO HAY proyecto de tests — pendiente crear]
+7. Actualiza el spec al terminar
+
+## Comandos de este repo
+```
+dotnet run --project EntryPoints.Web     # API agentes+SSE (https:7292)
+dotnet run --project Agent.Api           # API proposals+knowledge (https:7018)
+dotnet run --project Worker              # Background worker
+dotnet build                             # Build toda la solución
+dotnet restore                           # Restore NuGet packages
+```

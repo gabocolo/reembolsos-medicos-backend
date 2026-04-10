@@ -1,5 +1,11 @@
-﻿using Application.Agents.ArchitectureAgent;
+﻿using Application.AccountPlanning.Services;
+using Application.Agents.AnalysisAgent;
+using Application.Agents.ArchitectureAgent;
+using Application.Agents.DeepResearchAgent;
+using Application.Agents.IntentExtractionAgent;
+using Application.Agents.PortfolioAgent;
 using Application.Agents.ProjectManagerAgent;
+using Application.Agents.QuickResearchAgent;
 using Application.Agents.UnitTestAgent;
 using Application.Orchestration;
 using Application.Proposals;
@@ -85,6 +91,42 @@ namespace Infrastructure.DependencyInjection
                     sp.GetRequiredService<ILogger<ProposalRepository>>()
                 ));
 
+            // Background Jobs — cola genérica con lock optimista
+            services.AddSingleton<IBackgroundJobRepository>(sp =>
+                new BackgroundJobRepository(
+                    config.SqlConnectionString,
+                    sp.GetRequiredService<ILogger<BackgroundJobRepository>>()
+                ));
+            services.AddSingleton<IBackgroundJobService, BackgroundJobService>();
+
+            // Account Planning — Clientes
+            services.AddSingleton<IClientRepository>(sp =>
+                new ClientRepository(
+                    config.SqlConnectionString,
+                    sp.GetRequiredService<ILogger<ClientRepository>>()
+                ));
+            services.AddSingleton<IClientService, ClientService>();
+
+            // Account Planning — Sesiones
+            services.AddSingleton<IPlanningSessionRepository>(sp =>
+                new PlanningSessionRepository(
+                    config.SqlConnectionString,
+                    sp.GetRequiredService<ILogger<PlanningSessionRepository>>()
+                ));
+            services.AddSingleton<IPlanningSessionService, PlanningSessionService>();
+
+            // Account Planning — Research Results + Account Plans
+            services.AddSingleton<IResearchResultRepository>(sp =>
+                new ResearchResultRepository(
+                    config.SqlConnectionString,
+                    sp.GetRequiredService<ILogger<ResearchResultRepository>>()
+                ));
+            services.AddSingleton<IAccountPlanRepository>(sp =>
+                new AccountPlanRepository(
+                    config.SqlConnectionString,
+                    sp.GetRequiredService<ILogger<AccountPlanRepository>>()
+                ));
+
             // Extractor de métricas (fallback LLM para iteraciones sin métricas)
             services.AddSingleton<MetricsExtractor>();
 
@@ -99,6 +141,11 @@ namespace Infrastructure.DependencyInjection
             services.AddSingleton<IAgentRunner, UnitTestAgentRunner>();
             services.AddSingleton<IAgentRunner, ProjectManagerAgentRunner>();
             services.AddSingleton<IAgentRunner, ArchitectureAgentRunner>();
+            services.AddSingleton<IAgentRunner, IntentExtractionAgentRunner>();
+            services.AddSingleton<IAgentRunner, QuickResearchAgentRunner>();
+            services.AddSingleton<IAgentRunner, DeepResearchAgentRunner>();
+            services.AddSingleton<IAgentRunner, AnalysisAgentRunner>();
+            services.AddSingleton<IAgentRunner, PortfolioAgentRunner>();
 
             return services;
         }

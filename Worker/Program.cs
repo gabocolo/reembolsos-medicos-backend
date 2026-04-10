@@ -1,4 +1,5 @@
 using Worker;
+using Worker.Workers;
 using Serilog;
 using Infrastructure.DependencyInjection;
 
@@ -29,6 +30,10 @@ var host = Host.CreateDefaultBuilder(args)
 
         // Registra todo Infrastructure (plugins, agentes, dispatcher)
         services.AddInfrastructure(infraConfig);
+
+        // Workers específicos de Account Planning
+        services.AddSingleton<DeepResearchWorker>();
+        services.AddSingleton<PortfolioGenerationWorker>();
 
         // Registra el worker que escucha peticiones
         services.AddHostedService<AgentWorker>();
