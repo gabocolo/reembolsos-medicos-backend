@@ -40,6 +40,7 @@ namespace Application.Agents.IntentExtractionAgent
             return LoadPromptTemplate()
                 .Replace("{{userName}}", request.UserName)
                 .Replace("{{sessionId}}", sessionId.ToString())
+                .Replace("{{language}}", request.Metadata.GetValueOrDefault("language", "es"))
                 .Replace("{{clientName}}", request.Metadata.GetValueOrDefault("clientName", "No especificado"))
                 .Replace("{{clientIndustry}}", request.Metadata.GetValueOrDefault("clientIndustry", "No especificado"))
                 .Replace("{{clientCountry}}", request.Metadata.GetValueOrDefault("clientCountry", "No especificado"))
