@@ -122,12 +122,8 @@ namespace Worker
         /// </summary>
         private async Task RunConsoleModeAsync(CancellationToken ct)
         {
-            _logger.LogInformation("[ConsoleMode] Activo. Escribe una petición y presiona Enter.");
-            _logger.LogInformation("[ConsoleMode] Ejemplo: genera tests para OrderService.cs en repo mi-repo");
-
             while (!ct.IsCancellationRequested)
             {
-                Console.Write("\n> ");
                 var input = Console.ReadLine();
 
                 if (string.IsNullOrWhiteSpace(input)) continue;

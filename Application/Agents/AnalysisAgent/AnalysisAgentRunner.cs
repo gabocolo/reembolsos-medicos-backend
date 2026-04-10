@@ -46,7 +46,8 @@ namespace Application.Agents.AnalysisAgent
                 new Microsoft.SemanticKernel.Connectors.OpenAI.OpenAIPromptExecutionSettings
                 {
                     Temperature = 0.4,
-                    MaxTokens = 6000
+                    MaxTokens = 10000,
+                    ResponseFormat = "json_object"
                 },
                 kernel,
                 ct);

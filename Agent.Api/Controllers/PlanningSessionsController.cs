@@ -1,6 +1,7 @@
 using Agent.Api.Models;
 using Application.AccountPlanning.Services;
 using Domain.Entities;
+using Domain.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Agent.Api.Controllers
@@ -14,13 +15,16 @@ namespace Agent.Api.Controllers
     public class PlanningSessionsController : ControllerBase
     {
         private readonly IPlanningSessionService _sessionService;
+        private readonly IResearchResultRepository _resultRepo;
         private readonly ILogger<PlanningSessionsController> _logger;
 
         public PlanningSessionsController(
             IPlanningSessionService sessionService,
+            IResearchResultRepository resultRepo,
             ILogger<PlanningSessionsController> logger)
         {
             _sessionService = sessionService;
+            _resultRepo = resultRepo;
             _logger = logger;
         }
 
@@ -243,6 +247,32 @@ namespace Agent.Api.Controllers
             }
             catch (KeyNotFoundException) { return NotFound(); }
             catch (InvalidOperationException ex) { return BadRequest(new { error = ex.Message }); }
+        }
+
+        // ─── GET /api/planning-sessions/{id}/results ──────────────────────────────
+
+        [HttpGet("{id:guid}/results")]
+        [ProducesResponseType(typeof(List<ResearchResultResponse>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> GetResults(Guid id, CancellationToken ct)
+        {
+            var session = await _sessionService.GetByIdAsync(id, ct);
+            if (session == null) return NotFound();
+
+            var results = await _resultRepo.GetBySessionIdAsync(id, ct);
+            return Ok(results.Select(r => new ResearchResultResponse
+            {
+                Id = r.Id,
+                Source = r.Source.ToString(),
+                SourceName = r.SourceName,
+                SourceUrl = r.SourceUrl,
+                SourceDate = r.SourceDate,
+                Title = r.Title,
+                Snippet = r.Snippet,
+                Relevance = r.Relevance,
+                Category = r.Category,
+                CreatedAt = r.CreatedAt
+            }));
         }
 
         // ─── Mapper ───────────────────────────────────────────────────────────────

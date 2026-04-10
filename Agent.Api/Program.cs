@@ -78,6 +78,13 @@ builder.Services.AddSingleton<IPlanningSessionRepository>(sp =>
     ));
 builder.Services.AddSingleton<IPlanningSessionService, PlanningSessionService>();
 
+// ── Account Planning — Research Results ─────────────────────────────────────
+builder.Services.AddSingleton<IResearchResultRepository>(sp =>
+    new ResearchResultRepository(
+        sqlConnectionString,
+        sp.GetRequiredService<ILogger<ResearchResultRepository>>()
+    ));
+
 // ── Knowledge Base (Qdrant ingestion) ────────────────────────────────────────
 var kbConfig = builder.Configuration
     .GetSection("KnowledgeBase")

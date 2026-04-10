@@ -70,4 +70,18 @@ namespace Agent.Api.Models
         public PlanningSessionResponse Session { get; set; } = null!;
         public Guid JobId { get; set; }
     }
+
+    public class ResearchResultResponse
+    {
+        public Guid Id { get; set; }
+        public string Source { get; set; } = string.Empty;
+        public string SourceName { get; set; } = string.Empty;
+        public string SourceUrl { get; set; } = string.Empty;
+        public DateTime? SourceDate { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Snippet { get; set; } = string.Empty;
+        public double Relevance { get; set; }
+        public string Category { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; }
+    }
 }
