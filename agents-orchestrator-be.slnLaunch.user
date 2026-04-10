@@ -9,6 +9,10 @@
       {
         "Path": "Agent.Api\\Agent.Api.csproj",
         "Action": "Start"
+      },
+      {
+        "Path": "Worker\\Worker.csproj",
+        "Action": "Start"
       }
     ]
   }

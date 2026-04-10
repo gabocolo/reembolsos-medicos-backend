@@ -44,10 +44,10 @@ namespace Worker.Workers
             var client = await _clientRepo.GetByIdAsync(session.ClientId, ct)
                 ?? throw new InvalidOperationException($"Cliente no encontrado: {session.ClientId}");
 
-            await _jobRepo.UpdateProgressAsync(job.Id, 10, "Preparando investigación profunda...", ct);
+            await _jobRepo.UpdateProgressAsync(job.Id, 5, "PREPARING", ct);
 
             // 2. Ejecutar DeepResearchAgent
-            await _jobRepo.UpdateProgressAsync(job.Id, 20, "Ejecutando investigación profunda...", ct);
+            await _jobRepo.UpdateProgressAsync(job.Id, 10, "WEB_SEARCH", ct);
 
             var deepRequest = new AgentRequest
             {
@@ -75,7 +75,7 @@ namespace Worker.Workers
                 return;
             }
 
-            await _jobRepo.UpdateProgressAsync(job.Id, 50, "Investigación completa. Guardando resultados...", ct);
+            await _jobRepo.UpdateProgressAsync(job.Id, 50, "RAG_SEARCH", ct);
 
             // 3. Guardar resultado como ResearchResult (el contenido completo del agente)
             var researchResult = new ResearchResult
@@ -92,7 +92,7 @@ namespace Worker.Workers
             await _resultRepo.CreateAsync(researchResult, ct);
 
             // 4. Ejecutar AnalysisAgent
-            await _jobRepo.UpdateProgressAsync(job.Id, 65, "Analizando hallazgos y generando insights...", ct);
+            await _jobRepo.UpdateProgressAsync(job.Id, 65, "ANALYSIS", ct);
 
             var analysisRequest = new AgentRequest
             {
@@ -136,7 +136,7 @@ namespace Worker.Workers
             }
 
             // 5. Actualizar sesión a AwaitingReview
-            await _jobRepo.UpdateProgressAsync(job.Id, 90, "Finalizando...", ct);
+            await _jobRepo.UpdateProgressAsync(job.Id, 95, "COMPLETING", ct);
             await _sessionRepo.UpdateStatusAsync(sessionId, PlanningSessionStatus.AwaitingReview, ct);
             await _jobRepo.CompleteAsync(job.Id, ct);
 

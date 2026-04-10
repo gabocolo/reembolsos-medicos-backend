@@ -12,6 +12,7 @@ using Application.Proposals;
 using Application.Shared;
 using Domain.Interfaces;
 using Infrastructure.Logging;
+using Infrastructure.Services;
 using Infrastructure.Persistence;
 using Infrastructure.Plugins;
 using Infrastructure.Settings;
@@ -133,9 +134,11 @@ namespace Infrastructure.DependencyInjection
             // Servicio de propuestas
             services.AddSingleton<IProposalService, ProposalService>();
 
-            // Knowledge Base (Qdrant RAG) — requerido por ArchitectureAgentRunner
+            // Knowledge Base (Qdrant RAG) — requerido por ArchitectureAgentRunner y ProjectManagerAgentRunner
             if (knowledgeBaseConfig != null)
                 services.AddKnowledgeBase(knowledgeBaseConfig, config.OpenAiApiKey);
+            else
+                services.AddSingleton<IKnowledgeIngestionService, NullKnowledgeIngestionService>();
 
             // Agentes — registrados como IAgentRunner para que el Dispatcher los encuentre
             services.AddSingleton<IAgentRunner, UnitTestAgentRunner>();
