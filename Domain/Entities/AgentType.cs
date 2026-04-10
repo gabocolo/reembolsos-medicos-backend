@@ -3,8 +3,14 @@
     public enum AgentType
     {
         UnitTestAgent,
-        // Futuros agentes
-        // SolutionArchitectAgent,
-        // InfraAgent,
+        ProjectManagerAgent,
+        ArchitectureAgent,
+
+        // Account Planning agents
+        IntentExtractionAgent,
+        QuickResearchAgent,
+        DeepResearchAgent,
+        AnalysisAgent,
+        PortfolioAgent
     }
 }

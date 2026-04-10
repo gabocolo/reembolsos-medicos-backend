@@ -46,6 +46,13 @@ namespace EntryPoints.Web.Mappers
             return agent.ToLowerInvariant() switch
             {
                 "unittestagent" => AgentType.UnitTestAgent,
+                "projectmanageragent" => AgentType.ProjectManagerAgent,
+                "architectureagent" => AgentType.ArchitectureAgent,
+                "intentextractionagent" => AgentType.IntentExtractionAgent,
+                "quickresearchagent" => AgentType.QuickResearchAgent,
+                "deepresearchagent" => AgentType.DeepResearchAgent,
+                "analysisagent" => AgentType.AnalysisAgent,
+                "portfolioagent" => AgentType.PortfolioAgent,
                 _ => throw new ArgumentException($"Agente desconocido: '{agent}'")
             };
         }
