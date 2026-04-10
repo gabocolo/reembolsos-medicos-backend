@@ -24,6 +24,11 @@ namespace Application.AccountPlanning.Services
         Task<PlanningSession> CompleteQuickSearchAsync(Guid sessionId, string quickSearchSummary, CancellationToken ct = default);
 
         /// <summary>
+        /// El comercial rechaza el resultado del QuickSearch. Regresa a Queued para reiniciar conversación.
+        /// </summary>
+        Task<PlanningSession> RejectQuickSearchAsync(Guid sessionId, CancellationToken ct = default);
+
+        /// <summary>
         /// El comercial confirma el cliente después del QuickSearch.
         /// Encola el job de DeepResearch y transiciona a DeepSearching.
         /// </summary>

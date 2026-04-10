@@ -147,13 +147,31 @@ namespace Infrastructure.Persistence
         {
             await using var conn = new SqlConnection(_connectionString);
             await conn.OpenAsync(ct);
+            await using var tx = conn.BeginTransaction();
 
-            var cmd = conn.CreateCommand();
-            cmd.CommandText = "DELETE FROM Clients WHERE Id = @Id";
-            cmd.Parameters.AddWithValue("@Id", id);
+            try
+            {
+                // Delete in FK order: AccountPlans + ResearchResults → BackgroundJobs → PlanningSessions → Client
+                var deleteChildren = conn.CreateCommand();
+                deleteChildren.Transaction = tx;
+                deleteChildren.CommandText = @"
+                    DELETE FROM AccountPlans WHERE PlanningSessionId IN (SELECT Id FROM PlanningSessions WHERE ClientId = @Id);
+                    DELETE FROM ResearchResults WHERE PlanningSessionId IN (SELECT Id FROM PlanningSessions WHERE ClientId = @Id);
+                    DELETE FROM BackgroundJobs WHERE ReferenceId IN (SELECT Id FROM PlanningSessions WHERE ClientId = @Id);
+                    DELETE FROM PlanningSessions WHERE ClientId = @Id;
+                    DELETE FROM Clients WHERE Id = @Id;
+                ";
+                deleteChildren.Parameters.AddWithValue("@Id", id);
 
-            var rows = await cmd.ExecuteNonQueryAsync(ct);
-            return rows > 0;
+                var rows = await deleteChildren.ExecuteNonQueryAsync(ct);
+                await tx.CommitAsync(ct);
+                return rows > 0;
+            }
+            catch
+            {
+                await tx.RollbackAsync(ct);
+                throw;
+            }
         }
 
         // ─── Mapper ───────────────────────────────────────────────────────────────

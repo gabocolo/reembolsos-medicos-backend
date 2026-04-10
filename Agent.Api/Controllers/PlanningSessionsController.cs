@@ -118,6 +118,23 @@ namespace Agent.Api.Controllers
             catch (InvalidOperationException ex) { return BadRequest(new { error = ex.Message }); }
         }
 
+        // ─── POST /api/planning-sessions/{id}/reject-quick-search ─────────────────
+
+        [HttpPost("{id:guid}/reject-quick-search")]
+        [ProducesResponseType(typeof(PlanningSessionResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> RejectQuickSearch(Guid id, CancellationToken ct)
+        {
+            try
+            {
+                var session = await _sessionService.RejectQuickSearchAsync(id, ct);
+                return Ok(ToResponse(session));
+            }
+            catch (KeyNotFoundException) { return NotFound(); }
+            catch (InvalidOperationException ex) { return BadRequest(new { error = ex.Message }); }
+        }
+
         // ─── POST /api/planning-sessions/{id}/confirm ─────────────────────────────
 
         [HttpPost("{id:guid}/confirm")]

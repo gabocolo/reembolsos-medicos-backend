@@ -38,6 +38,17 @@ Responde ÚNICAMENTE con un JSON válido. Sin markdown, sin texto adicional, sin
     }
   },
 
+  "keyFindings": [
+    {
+      "title": "Título resumido del hallazgo",
+      "content": "Contenido detallado del hallazgo",
+      "type": "NEWS|FINANCIAL|TECH|STRATEGIC|LINKEDIN|MARKET",
+      "source": "Nombre de la fuente",
+      "sourceUrl": "URL si disponible",
+      "commercialInsight": "Qué significa este hallazgo para la oportunidad comercial con Tech and Solve"
+    }
+  ],
+
   "stakeholders": [
     {
       "name": "Nombre de la persona",
@@ -132,7 +143,9 @@ Responde ÚNICAMENTE con un JSON válido. Sin markdown, sin texto adicional, sin
 
 # REGLAS DE CONTENIDO
 
-1. **Stakeholders:** Identifica mínimo 3 personas. Agrupa mentalmente: quién decide (C-level), quién influye (directores TI), quién opera. Para cada uno, el `approach` debe ser concreto — no genérico.
+1. **Key Findings:** Mínimo 5 hallazgos. Cada uno con `commercialInsight` — no repetir la fuente, sino interpretar qué significa para la oportunidad. Tipos válidos: NEWS (noticias), FINANCIAL (financiero), TECH (tecnología), STRATEGIC (estrategia), LINKEDIN (perfil), MARKET (mercado).
+
+2. **Stakeholders:** Identifica mínimo 3 personas. Agrupa mentalmente: quién decide (C-level), quién influye (directores TI), quién opera. Para cada uno, el `approach` debe ser concreto — no genérico.
 
 2. **Oportunidades:** Mínimo 3. Cada una DEBE tener `matchedServices` con servicios reales de Tech and Solve (ej: "Automatización de procesos", "Transformación digital", "Inteligencia artificial", "Modernización de infraestructura", "DevOps y CI/CD", "Desarrollo de software a medida", "Consultoría de arquitectura", "Data & Analytics").
 

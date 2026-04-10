@@ -93,6 +93,28 @@ namespace Application.AccountPlanning.Services
             return session;
         }
 
+        // ─── RejectQuickSearchAsync ───────────────────────────────────────────────
+
+        public async Task<PlanningSession> RejectQuickSearchAsync(
+            Guid sessionId, CancellationToken ct = default)
+        {
+            var session = await GetOrThrowAsync(sessionId, ct);
+
+            if (session.Status != PlanningSessionStatus.AwaitingConfirmation
+                && session.Status != PlanningSessionStatus.QuickSearchDone)
+                throw new InvalidOperationException(
+                    $"Solo se puede rechazar en AwaitingConfirmation o QuickSearchDone. Estado actual: {session.Status}");
+
+            session.Status = PlanningSessionStatus.Queued;
+            session.QuickSearchSummary = null;
+            await _sessionRepo.UpdateAsync(session, ct);
+
+            _logger.LogInformation(
+                "[PlanningSessionService] Quick search rechazado. SessionId={Id}", sessionId);
+
+            return session;
+        }
+
         // ─── ConfirmClientAsync ───────────────────────────────────────────────────
 
         public async Task<(PlanningSession Session, BackgroundJob Job)> ConfirmClientAsync(
