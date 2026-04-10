@@ -74,6 +74,46 @@ namespace Agent.Api.Controllers
             return CreatedAtAction(nameof(GetById), new { id = session.Id }, ToResponse(session));
         }
 
+        // ─── POST /api/planning-sessions/{id}/start-quick-search ──────────────────
+
+        [HttpPost("{id:guid}/start-quick-search")]
+        [ProducesResponseType(typeof(PlanningSessionResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> StartQuickSearch(
+            Guid id, [FromBody] StartQuickSearchRequest? request, CancellationToken ct)
+        {
+            try
+            {
+                var session = await _sessionService.StartQuickSearchAsync(id, request?.UserIntent, ct);
+                return Ok(ToResponse(session));
+            }
+            catch (KeyNotFoundException) { return NotFound(); }
+            catch (InvalidOperationException ex) { return BadRequest(new { error = ex.Message }); }
+        }
+
+        // ─── POST /api/planning-sessions/{id}/complete-quick-search ──────────────
+
+        [HttpPost("{id:guid}/complete-quick-search")]
+        [ProducesResponseType(typeof(PlanningSessionResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<IActionResult> CompleteQuickSearch(
+            Guid id, [FromBody] CompleteQuickSearchRequest request, CancellationToken ct)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            try
+            {
+                var session = await _sessionService.CompleteQuickSearchAsync(
+                    id, request.QuickSearchSummary, ct);
+                return Ok(ToResponse(session));
+            }
+            catch (KeyNotFoundException) { return NotFound(); }
+            catch (InvalidOperationException ex) { return BadRequest(new { error = ex.Message }); }
+        }
+
         // ─── POST /api/planning-sessions/{id}/confirm ─────────────────────────────
 
         [HttpPost("{id:guid}/confirm")]

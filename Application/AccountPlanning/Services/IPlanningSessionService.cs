@@ -14,6 +14,16 @@ namespace Application.AccountPlanning.Services
         Task<PlanningSession> CreateAsync(Guid clientId, string userId, string? language = null, CancellationToken ct = default);
 
         /// <summary>
+        /// Transiciona Queued → QuickSearching. Se llama antes de invocar el QuickResearchAgent.
+        /// </summary>
+        Task<PlanningSession> StartQuickSearchAsync(Guid sessionId, string? userIntent = null, CancellationToken ct = default);
+
+        /// <summary>
+        /// Transiciona QuickSearching → AwaitingConfirmation. Guarda el resumen del quick search.
+        /// </summary>
+        Task<PlanningSession> CompleteQuickSearchAsync(Guid sessionId, string quickSearchSummary, CancellationToken ct = default);
+
+        /// <summary>
         /// El comercial confirma el cliente después del QuickSearch.
         /// Encola el job de DeepResearch y transiciona a DeepSearching.
         /// </summary>

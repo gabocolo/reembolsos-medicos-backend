@@ -51,6 +51,48 @@ namespace Application.AccountPlanning.Services
             return created;
         }
 
+        // ─── StartQuickSearchAsync ────────────────────────────────────────────────
+
+        public async Task<PlanningSession> StartQuickSearchAsync(
+            Guid sessionId, string? userIntent = null, CancellationToken ct = default)
+        {
+            var session = await GetOrThrowAsync(sessionId, ct);
+
+            ValidateTransition(session, PlanningSessionStatus.Queued,
+                PlanningSessionStatus.QuickSearching);
+
+            session.Status = PlanningSessionStatus.QuickSearching;
+            if (!string.IsNullOrEmpty(userIntent))
+                session.UserIntent = userIntent;
+
+            await _sessionRepo.UpdateAsync(session, ct);
+
+            _logger.LogInformation(
+                "[PlanningSessionService] Quick search iniciado. SessionId={Id}", sessionId);
+
+            return session;
+        }
+
+        // ─── CompleteQuickSearchAsync ─────────────────────────────────────────────
+
+        public async Task<PlanningSession> CompleteQuickSearchAsync(
+            Guid sessionId, string quickSearchSummary, CancellationToken ct = default)
+        {
+            var session = await GetOrThrowAsync(sessionId, ct);
+
+            ValidateTransition(session, PlanningSessionStatus.QuickSearching,
+                PlanningSessionStatus.AwaitingConfirmation);
+
+            session.Status = PlanningSessionStatus.AwaitingConfirmation;
+            session.QuickSearchSummary = quickSearchSummary;
+            await _sessionRepo.UpdateAsync(session, ct);
+
+            _logger.LogInformation(
+                "[PlanningSessionService] Quick search completado. SessionId={Id}", sessionId);
+
+            return session;
+        }
+
         // ─── ConfirmClientAsync ───────────────────────────────────────────────────
 
         public async Task<(PlanningSession Session, BackgroundJob Job)> ConfirmClientAsync(

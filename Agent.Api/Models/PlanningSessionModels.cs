@@ -11,6 +11,17 @@ namespace Agent.Api.Models
         public string? Language { get; set; }
     }
 
+    public class StartQuickSearchRequest
+    {
+        public string? UserIntent { get; set; }
+    }
+
+    public class CompleteQuickSearchRequest
+    {
+        [Required]
+        public string QuickSearchSummary { get; set; } = string.Empty;
+    }
+
     public class ConfirmClientRequest
     {
         // Sin campos adicionales — la confirmación es explícita por endpoint
