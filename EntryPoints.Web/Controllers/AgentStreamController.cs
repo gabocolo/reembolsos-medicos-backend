@@ -13,7 +13,7 @@ namespace EntryPoints.Web.Controllers
 {
     [ApiController]
     [Route("api/agent")]
-    //[Authorize]
+    [Authorize]
     public class AgentStreamController : ControllerBase
     {
         private readonly CoreDispatcher _dispatcher;
