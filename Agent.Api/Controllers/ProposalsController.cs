@@ -1,6 +1,7 @@
 using Agent.Api.Models;
 using Application.Proposals;
 using Domain.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Agent.Api.Controllers
@@ -10,6 +11,7 @@ namespace Agent.Api.Controllers
     /// El flujo de IA (conversación + generación de iteraciones)
     /// ocurre en EntryPoints.Web via SSE con el ArchitectureAgent.
     /// </summary>
+    [Authorize]
     [ApiController]
     [Route("proposals")]
     public class ProposalsController : ControllerBase

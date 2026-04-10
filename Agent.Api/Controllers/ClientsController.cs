@@ -1,6 +1,7 @@
 using Agent.Api.Models;
 using Application.AccountPlanning.Services;
 using Domain.Entities;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Agent.Api.Controllers
@@ -8,6 +9,7 @@ namespace Agent.Api.Controllers
     /// <summary>
     /// CRUD de clientes (empresas target) para Account Planning.
     /// </summary>
+    [Authorize]
     [ApiController]
     [Route("api/clients")]
     public class ClientsController : ControllerBase

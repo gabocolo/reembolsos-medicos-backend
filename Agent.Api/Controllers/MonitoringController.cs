@@ -1,8 +1,10 @@
 ﻿using Agent.Api.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Agent.Api.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("[controller]")]
     public class MonitoringController : ControllerBase

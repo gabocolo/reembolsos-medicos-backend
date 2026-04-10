@@ -1,5 +1,6 @@
 using Agent.Api.Models;
 using Application.AccountPlanning.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Agent.Api.Controllers
@@ -9,6 +10,7 @@ namespace Agent.Api.Controllers
     /// El frontend llama GET /api/jobs/{id}/status cada N segundos
     /// para saber si un job terminó.
     /// </summary>
+    [Authorize]
     [ApiController]
     [Route("api/jobs")]
     public class JobsController : ControllerBase
