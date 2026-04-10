@@ -99,3 +99,9 @@ Si la empresa es internacional, indica:
 - País: {{clientCountry}}
 - Website: {{clientWebsite}}
 - LinkedIn: {{linkedInData}}
+
+# Resultados de búsqueda web (recopilados automáticamente)
+Si se proporcionan resultados web abajo, PRIORÍZALOS sobre tu conocimiento general. Son datos más recientes y específicos. Cita las fuentes web cuando las uses.
+Si no hay resultados web, usa tu conocimiento general indicando "[Conocimiento general del LLM]" como fuente.
+
+{{webSearchResults}}

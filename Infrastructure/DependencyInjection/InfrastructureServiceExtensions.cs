@@ -11,6 +11,7 @@ using Application.Orchestration;
 using Application.Proposals;
 using Application.Shared;
 using Domain.Interfaces;
+using Infrastructure.Adapters;
 using Infrastructure.Logging;
 using Infrastructure.Services;
 using Infrastructure.Persistence;
@@ -26,7 +27,8 @@ namespace Infrastructure.DependencyInjection
         public static IServiceCollection AddInfrastructure(
             this IServiceCollection services,
             InfrastructureConfig config,
-            KnowledgeBaseConfig? knowledgeBaseConfig = null)
+            KnowledgeBaseConfig? knowledgeBaseConfig = null,
+            WebSearchConfig? webSearchConfig = null)
         {
             // Config de Azure DevOps — compartida por los plugins
             var devOpsConfig = new AzureDevOpsConfig
@@ -133,6 +135,29 @@ namespace Infrastructure.DependencyInjection
 
             // Servicio de propuestas
             services.AddSingleton<IProposalService, ProposalService>();
+
+            // Web Search — múltiples proveedores activos simultáneamente
+            if (webSearchConfig?.Tavily is { ApiKey: { Length: > 0 } })
+            {
+                services.AddSingleton<IWebSearchAdapter>(sp =>
+                    new TavilyWebSearchAdapter(
+                        webSearchConfig.Tavily.ApiKey,
+                        sp.GetRequiredService<ILogger<TavilyWebSearchAdapter>>()));
+            }
+            // OpenAI web search — reutiliza la API key del LLM si no se configura una propia
+            var openAiSearchKey = webSearchConfig?.OpenAi?.ApiKey;
+            if (string.IsNullOrWhiteSpace(openAiSearchKey)) openAiSearchKey = config.OpenAiApiKey;
+            if (!string.IsNullOrWhiteSpace(openAiSearchKey))
+            {
+                var openAiModel = webSearchConfig?.OpenAi?.Model ?? "gpt-4o-mini";
+                services.AddSingleton<IWebSearchAdapter>(sp =>
+                    new OpenAiWebSearchAdapter(
+                        openAiSearchKey,
+                        sp.GetRequiredService<ILogger<OpenAiWebSearchAdapter>>(),
+                        openAiModel));
+            }
+            // Futuro: if (webSearchConfig?.Bing != null) services.AddSingleton<IWebSearchAdapter>(new BingWebSearchAdapter(...));
+            services.AddSingleton<IWebSearchService, WebSearchService>();
 
             // Knowledge Base (Qdrant RAG) — requerido por ArchitectureAgentRunner y ProjectManagerAgentRunner
             if (knowledgeBaseConfig != null)

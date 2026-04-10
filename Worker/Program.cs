@@ -2,6 +2,7 @@ using Worker;
 using Worker.Workers;
 using Serilog;
 using Infrastructure.DependencyInjection;
+using Infrastructure.Settings;
 
 var host = Host.CreateDefaultBuilder(args)
     .ConfigureAppConfiguration((context, config) =>
@@ -28,8 +29,12 @@ var host = Host.CreateDefaultBuilder(args)
             ?? throw new InvalidOperationException(
                 "Falta la sección 'Infrastructure' en appsettings.json");
 
+        var webSearchConfig = context.Configuration
+            .GetSection("WebSearch")
+            .Get<WebSearchConfig>();
+
         // Registra todo Infrastructure (plugins, agentes, dispatcher)
-        services.AddInfrastructure(infraConfig);
+        services.AddInfrastructure(infraConfig, webSearchConfig: webSearchConfig);
 
         // Workers específicos de Account Planning
         services.AddSingleton<DeepResearchWorker>();
