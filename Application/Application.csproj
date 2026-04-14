@@ -10,16 +10,27 @@
     <None Remove="Agents\ProjectManagerAgent\Prompts\SystemPrompt.txt" />
     <None Remove="Agents\UnitTestAgent\Prompts\SystemPrompt.txt" />
     <None Remove="Agents\ArchitectureAgent\Prompts\SystemPrompt.txt" />
+    <None Remove="Agents\IntentExtractionAgent\Prompts\SystemPrompt.txt" />
+    <None Remove="Agents\QuickResearchAgent\Prompts\SystemPrompt.txt" />
+    <None Remove="Agents\DeepResearchAgent\Prompts\SystemPrompt.txt" />
+    <None Remove="Agents\AnalysisAgent\Prompts\SystemPrompt.txt" />
+    <None Remove="Agents\PortfolioAgent\Prompts\SystemPrompt.txt" />
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="Agents\ProjectManagerAgent\Prompts\SystemPrompt.txt" />
     <EmbeddedResource Include="Agents\UnitTestAgent\Prompts\SystemPrompt.txt" />
     <EmbeddedResource Include="Agents\ArchitectureAgent\Prompts\SystemPrompt.txt" />
+    <EmbeddedResource Include="Agents\IntentExtractionAgent\Prompts\SystemPrompt.txt" />
+    <EmbeddedResource Include="Agents\QuickResearchAgent\Prompts\SystemPrompt.txt" />
+    <EmbeddedResource Include="Agents\DeepResearchAgent\Prompts\SystemPrompt.txt" />
+    <EmbeddedResource Include="Agents\AnalysisAgent\Prompts\SystemPrompt.txt" />
+    <EmbeddedResource Include="Agents\PortfolioAgent\Prompts\SystemPrompt.txt" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.3" />
+<PackageReference Include="Anthropic.SDK" Version="5.10.0" />
+<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.3" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.3" />
     <PackageReference Include="Microsoft.SemanticKernel" Version="1.73.0" />
   </ItemGroup>

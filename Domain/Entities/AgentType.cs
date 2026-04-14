@@ -4,6 +4,13 @@
     {
         UnitTestAgent,
         ProjectManagerAgent,
-        ArchitectureAgent
+        ArchitectureAgent,
+
+        // Account Planning agents
+        IntentExtractionAgent,
+        QuickResearchAgent,
+        DeepResearchAgent,
+        AnalysisAgent,
+        PortfolioAgent
     }
 }

@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.SemanticKernel;
+using Microsoft.SemanticKernel.ChatCompletion;
 
 namespace Application.Shared
 {
@@ -18,10 +19,8 @@ namespace Application.Shared
         {
             var builder = Kernel.CreateBuilder();
 
-            builder.AddOpenAIChatCompletion(
-                modelId: config.DeploymentName,  // ej: "gpt-4o"
-                apiKey: config.ApiKey
-            );
+            builder.Services.AddSingleton<IChatCompletionService>(
+                new AnthropicChatCompletionService(config.ApiKey, config.DeploymentName));
 
             builder.Services.AddSingleton(loggerFactory);
 

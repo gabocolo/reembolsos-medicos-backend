@@ -9,7 +9,7 @@ namespace EntryPoints.Web.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    //[Authorize]  // requiere JWT válido — configurado en Program.cs
+    [Authorize]
     public class AgentController(CoreDispatcher dispatcher, ILogger<AgentController> logger) : ControllerBase
     {
         private readonly CoreDispatcher _dispatcher = dispatcher;

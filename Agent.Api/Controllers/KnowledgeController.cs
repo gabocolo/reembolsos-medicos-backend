@@ -1,10 +1,12 @@
 using Agent.Api.Models;
 using Domain.Interfaces;
 using Infrastructure.Settings;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Agent.Api.Controllers
 {
+    [Authorize]
     [ApiController]
     [Route("api/knowledge")]
     [Produces("application/json")]

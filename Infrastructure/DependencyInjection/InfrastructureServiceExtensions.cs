@@ -1,11 +1,19 @@
-﻿using Application.Agents.ArchitectureAgent;
+﻿using Application.AccountPlanning.Services;
+using Application.Agents.AnalysisAgent;
+using Application.Agents.ArchitectureAgent;
+using Application.Agents.DeepResearchAgent;
+using Application.Agents.IntentExtractionAgent;
+using Application.Agents.PortfolioAgent;
 using Application.Agents.ProjectManagerAgent;
+using Application.Agents.QuickResearchAgent;
 using Application.Agents.UnitTestAgent;
 using Application.Orchestration;
 using Application.Proposals;
 using Application.Shared;
 using Domain.Interfaces;
+using Infrastructure.Adapters;
 using Infrastructure.Logging;
+using Infrastructure.Services;
 using Infrastructure.Persistence;
 using Infrastructure.Plugins;
 using Infrastructure.Settings;
@@ -19,7 +27,8 @@ namespace Infrastructure.DependencyInjection
         public static IServiceCollection AddInfrastructure(
             this IServiceCollection services,
             InfrastructureConfig config,
-            KnowledgeBaseConfig? knowledgeBaseConfig = null)
+            KnowledgeBaseConfig? knowledgeBaseConfig = null,
+            WebSearchConfig? webSearchConfig = null)
         {
             // Config de Azure DevOps — compartida por los plugins
             var devOpsConfig = new AzureDevOpsConfig
@@ -85,20 +94,86 @@ namespace Infrastructure.DependencyInjection
                     sp.GetRequiredService<ILogger<ProposalRepository>>()
                 ));
 
+            // Background Jobs — cola genérica con lock optimista
+            services.AddSingleton<IBackgroundJobRepository>(sp =>
+                new BackgroundJobRepository(
+                    config.SqlConnectionString,
+                    sp.GetRequiredService<ILogger<BackgroundJobRepository>>()
+                ));
+            services.AddSingleton<IBackgroundJobService, BackgroundJobService>();
+
+            // Account Planning — Clientes
+            services.AddSingleton<IClientRepository>(sp =>
+                new ClientRepository(
+                    config.SqlConnectionString,
+                    sp.GetRequiredService<ILogger<ClientRepository>>()
+                ));
+            services.AddSingleton<IClientService, ClientService>();
+
+            // Account Planning — Sesiones
+            services.AddSingleton<IPlanningSessionRepository>(sp =>
+                new PlanningSessionRepository(
+                    config.SqlConnectionString,
+                    sp.GetRequiredService<ILogger<PlanningSessionRepository>>()
+                ));
+            services.AddSingleton<IPlanningSessionService, PlanningSessionService>();
+
+            // Account Planning — Research Results + Account Plans
+            services.AddSingleton<IResearchResultRepository>(sp =>
+                new ResearchResultRepository(
+                    config.SqlConnectionString,
+                    sp.GetRequiredService<ILogger<ResearchResultRepository>>()
+                ));
+            services.AddSingleton<IAccountPlanRepository>(sp =>
+                new AccountPlanRepository(
+                    config.SqlConnectionString,
+                    sp.GetRequiredService<ILogger<AccountPlanRepository>>()
+                ));
+
             // Extractor de métricas (fallback LLM para iteraciones sin métricas)
             services.AddSingleton<MetricsExtractor>();
 
             // Servicio de propuestas
             services.AddSingleton<IProposalService, ProposalService>();
 
-            // Knowledge Base (Qdrant RAG) — requerido por ArchitectureAgentRunner
+            // Web Search — múltiples proveedores activos simultáneamente
+            if (webSearchConfig?.Tavily is { ApiKey: { Length: > 0 } })
+            {
+                services.AddSingleton<IWebSearchAdapter>(sp =>
+                    new TavilyWebSearchAdapter(
+                        webSearchConfig.Tavily.ApiKey,
+                        sp.GetRequiredService<ILogger<TavilyWebSearchAdapter>>()));
+            }
+            // OpenAI web search — reutiliza la API key del LLM si no se configura una propia
+            var openAiSearchKey = webSearchConfig?.OpenAi?.ApiKey;
+            if (string.IsNullOrWhiteSpace(openAiSearchKey)) openAiSearchKey = config.OpenAiApiKey;
+            if (!string.IsNullOrWhiteSpace(openAiSearchKey))
+            {
+                var openAiModel = webSearchConfig?.OpenAi?.Model ?? "gpt-4o-mini";
+                services.AddSingleton<IWebSearchAdapter>(sp =>
+                    new OpenAiWebSearchAdapter(
+                        openAiSearchKey,
+                        sp.GetRequiredService<ILogger<OpenAiWebSearchAdapter>>(),
+                        openAiModel));
+            }
+            // Futuro: if (webSearchConfig?.Bing != null) services.AddSingleton<IWebSearchAdapter>(new BingWebSearchAdapter(...));
+            services.AddSingleton<IWebSearchService, WebSearchService>();
+
+            // Knowledge Base (Qdrant RAG) — requerido por ArchitectureAgentRunner y ProjectManagerAgentRunner
             if (knowledgeBaseConfig != null)
                 services.AddKnowledgeBase(knowledgeBaseConfig, config.OpenAiApiKey);
+            else
+                services.AddSingleton<IKnowledgeIngestionService, NullKnowledgeIngestionService>();
 
             // Agentes — registrados como IAgentRunner para que el Dispatcher los encuentre
             services.AddSingleton<IAgentRunner, UnitTestAgentRunner>();
             services.AddSingleton<IAgentRunner, ProjectManagerAgentRunner>();
             services.AddSingleton<IAgentRunner, ArchitectureAgentRunner>();
+            services.AddSingleton<IAgentRunner, IntentExtractionAgentRunner>();
+            services.AddSingleton<IAgentRunner, QuickResearchAgentRunner>();
+            services.AddSingleton<IAgentRunner, DeepResearchAgentRunner>();
+            services.AddSingleton<IAgentRunner, AnalysisAgentRunner>();
+            services.AddSingleton<IAgentRunner, PortfolioAgentRunner>();
 
             return services;
         }
