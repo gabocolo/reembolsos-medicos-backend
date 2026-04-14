@@ -9,7 +9,7 @@
 - .NET 10.0 | Semantic Kernel 1.73.0 | Serilog 10.0.0 | Swashbuckle 10.1.5
 - ADO.NET raw — SqlClient 4.9.1 (ADR-002)
 - Qdrant.Client 1.12.0 | Microsoft.TeamFoundationServer.Client 19.225.2
-- LLM: OpenAI gpt-4o-mini | Embeddings: text-embedding-ada-002
+- LLM: Anthropic claude-haiku-4-5-20251001 (via AnthropicChatCompletionService — wrapper custom de IChatCompletionService) | Embeddings: text-embedding-ada-002
 
 ## Patron de este repo
 Clean Architecture sin CQRS (ADR-001). Capas: Domain → Application → Infrastructure → EntryPoints.
@@ -40,11 +40,35 @@ Worker como background service independiente (ADR-004).
 6. Tests: [NO HAY proyecto de tests — pendiente crear]
 7. Actualiza el spec al terminar
 
+## Auth — variables de entorno requeridas para correr localmente
+
+Agent.Api y EntryPoints.Web requieren secrets que NUNCA van en archivos. Pasar como env vars:
+
+```bash
+# Agent.Api (:7018)
+GitHub__ClientId="<client-id>" \
+GitHub__ClientSecret="<client-secret>" \
+Jwt__Secret="<256-bit-hex>" \
+Infrastructure__SqlConnectionString="Server=.\SQLEXPRESS;Database=AgentsDb;Trusted_Connection=True;TrustServerCertificate=True;" \
+Infrastructure__OpenAiApiKey="<anthropic-api-key>" \
+Infrastructure__OpenAiModel="claude-haiku-4-5-20251001" \
+dotnet run --project Agent.Api --launch-profile https
+
+# EntryPoints.Web (:7292) — mismo Jwt__Secret que Agent.Api
+Jwt__Secret="<256-bit-hex>" \
+Infrastructure__SqlConnectionString="..." \
+Infrastructure__OpenAiApiKey="<anthropic-api-key>" \
+Infrastructure__OpenAiModel="claude-haiku-4-5-20251001" \
+dotnet run --project EntryPoints.Web --launch-profile https
+```
+
+Arrancar EntryPoints.Web DESPUÉS de que Agent.Api termine de compilar (evita conflicto de DLLs).
+
 ## Comandos de este repo
 ```
-dotnet run --project EntryPoints.Web     # API agentes+SSE (https:7292)
-dotnet run --project Agent.Api           # API proposals+knowledge (https:7018)
-dotnet run --project Worker              # Background worker
-dotnet build                             # Build toda la solución
-dotnet restore                           # Restore NuGet packages
+dotnet run --project EntryPoints.Web --launch-profile https   # API agentes+SSE (https:7292)
+dotnet run --project Agent.Api --launch-profile https         # API transaccional (https:7018)
+dotnet run --project Worker                                   # Background worker
+dotnet build                                                  # Build toda la solución
+dotnet restore                                                # Restore NuGet packages
 ```

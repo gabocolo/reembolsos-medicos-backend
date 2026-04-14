@@ -2,6 +2,7 @@ using Agent.Api.Models;
 using Application.AccountPlanning.Services;
 using Domain.Entities;
 using Domain.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Agent.Api.Controllers
@@ -10,6 +11,7 @@ namespace Agent.Api.Controllers
     /// Flujo de Account Planning sessions.
     /// Cada endpoint representa una acción del comercial en el flujo.
     /// </summary>
+    [Authorize]
     [ApiController]
     [Route("api/planning-sessions")]
     public class PlanningSessionsController : ControllerBase
