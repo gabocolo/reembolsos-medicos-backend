@@ -64,6 +64,18 @@ dotnet run --project EntryPoints.Web --launch-profile https
 
 Arrancar EntryPoints.Web DESPUÉS de que Agent.Api termine de compilar (evita conflicto de DLLs).
 
+## Setup de GitHub OAuth (por desarrollador)
+
+Cada desarrollador necesita su propia GitHub OAuth App:
+
+1. Ve a https://github.com/settings/developers → **OAuth Apps** → **New OAuth App**
+2. Configura:
+   - **Homepage URL:** `http://localhost:4200`
+   - **Authorization callback URL:** `https://localhost:7018/api/auth/github/callback`
+3. Copia `.env.example` y renómbralo a `.env`
+4. Llena `GitHub__ClientId` y `GitHub__ClientSecret` con los valores de tu app
+5. El `.env` ya está en `.gitignore` — nunca lo subas al repo
+
 ## Comandos de este repo
 ```
 dotnet run --project EntryPoints.Web --launch-profile https   # API agentes+SSE (https:7292)
