@@ -5,4 +5,8 @@
   <Project Path="EntryPoints.Web/EntryPoints.Web.csproj" Id="e97b1189-17d0-4e5a-adef-1361b9715bbe" />
   <Project Path="Infrastructure/Infrastructure.csproj" />
   <Project Path="Worker/Worker.csproj" Id="16f5fe87-eba9-46f5-a210-41c2aaa39bee" />
+  <!-- Bounded Context: Reembolsos Médicos -->
+  <Project Path="Reembolsos.Domain/Reembolsos.Domain.csproj" />
+  <Project Path="Reembolsos.Application/Reembolsos.Application.csproj" />
+  <Project Path="Reembolsos.Tests/Reembolsos.Tests.csproj" />
 </Solution>
